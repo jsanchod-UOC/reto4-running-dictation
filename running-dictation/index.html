@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running Dictation</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <h1 id="header-title" class="brand-title">Running Dictation</h1>
+            <a href="admin.html" class="nav-link" aria-label="Open teacher configuration panel">Teacher Panel</a>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <!-- Screen 1: Start & Instructions -->
+        <section id="screen-start" class="screen card" aria-labelledby="activity-title">
+            <h2 id="activity-title" class="screen-title">Loading activity...</h2>
+            <p class="lead-text">
+                Welcome to the Running Dictation challenge! Work together in pairs or small groups to reconstruct the hidden text accurately and unlock the final reward.
+            </p>
+
+            <div class="roles-grid">
+                <article class="role-card">
+                    <h3>🏃 The Runner</h3>
+                    <p>Walk or jog to the text posted in the classroom, memorise a short phrase or sentence, and return to report it clearly to your partner. Do not shout across the room!</p>
+                </article>
+                <article class="role-card">
+                    <h3>✍️ The Writer (Scribe)</h3>
+                    <p>Listen carefully to the Runner and type the exact words into the corresponding paragraph box below. Check your spelling and punctuation together.</p>
+                </article>
+            </div>
+
+            <div class="legend-box" aria-label="Feedback colour and symbol guide">
+                <h3>How the Checker Works</h3>
+                <ul class="legend-list">
+                    <li>
+                        <span class="word-token word-correct" aria-hidden="true">✓ word</span>
+                        <span><strong>Correct:</strong> Emerald green with a tick means the word matches.</span>
+                    </li>
+                    <li>
+                        <span class="word-token word-incorrect" aria-hidden="true">✗ wrd</span>
+                        <span><strong>Incorrect:</strong> Coral red with a cross and strikethrough means there is a spelling mistake or an extra word.</span>
+                    </li>
+                    <li>
+                        <span class="word-token word-missing" aria-hidden="true">[...]</span>
+                        <span><strong>Missing:</strong> Indicates a word is missing at this position.</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="actions-row center">
+                <button id="btn-start" type="button" class="btn btn-primary btn-large">Start Activity</button>
+            </div>
+        </section>
+
+        <!-- Screen 2: Validation Area (Paragraph by Paragraph) -->
+        <section id="screen-activity" class="screen hidden" aria-labelledby="activity-heading">
+            <div class="progress-bar-card card">
+                <div class="progress-header">
+                    <h2 id="activity-heading" class="section-heading">Dictation Paragraphs</h2>
+                    <span id="progress-counter" class="progress-badge" aria-live="polite">0/0 paragraphs completed</span>
+                </div>
+                <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+                <p id="active-rules" class="rules-hint"></p>
+            </div>
+
+            <!-- Dynamic paragraph blocks will be injected here by app.js -->
+            <div id="paragraphs-container" class="paragraphs-list"></div>
+
+            <div class="card final-action-card">
+                <p id="reward-hint" class="muted-text">Complete all paragraphs with 100% accuracy to unlock the final reward.</p>
+                <div class="actions-row center">
+                    <button id="btn-reveal-reward" type="button" class="btn btn-success btn-large" disabled>
+                        🔒 Reveal Reward
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Screen 3: Reward / Mission Accomplished -->
+        <section id="screen-reward" class="screen card hidden text-center" aria-labelledby="reward-heading">
+            <div class="celebration-icon" aria-hidden="true">🎉</div>
+            <h2 id="reward-heading" class="screen-title">Mission Accomplished!</h2>
+            <p class="lead-text">
+                Brilliant teamwork! You have completed every single paragraph accurately.
+            </p>
+
+            <div id="reward-code-box" class="reward-code-box hidden">
+                <h3 class="reward-label">Your Secret Code / Message</h3>
+                <div class="code-display-row">
+                    <code id="reward-code-text" class="secret-code"></code>
+                    <button id="btn-copy-reward" type="button" class="btn btn-secondary">Copy Code</button>
+                </div>
+                <span id="copy-reward-feedback" class="copy-feedback" role="status" aria-live="polite"></span>
+            </div>
+
+            <div id="reward-link-box" class="reward-link-box hidden">
+                <p class="muted-text">Ready for the next stage of the challenge?</p>
+                <a id="reward-external-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-large">
+                    Continue to Next Stage ↗
+                </a>
+            </div>
+
+            <div class="actions-row center restart-row">
+                <button id="btn-restart" type="button" class="btn btn-outline">Start Again</button>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Running Dictation Static App &middot; Designed for classroom collaboration</p>
+        </div>
+    </footer>
+
+    <!-- Load configuration, validation logic, and main application script -->
+    <script src="js/config.js"></script>
+    <script src="js/validator.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

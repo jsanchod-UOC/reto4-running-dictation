@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Panel &ndash; Running Dictation</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <h1 class="brand-title">Running Dictation &middot; Teacher Panel</h1>
+            <a href="index.html" class="nav-link" aria-label="Return to student interface">Back to Student View</a>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <section class="card" aria-labelledby="admin-heading">
+            <h2 id="admin-heading" class="screen-title">Customise Activity Configuration</h2>
+            <p class="lead-text">
+                Use this form to build your own <code>config.js</code> file. Once generated, copy or download the file and replace <code>js/config.js</code> in your project folder or GitHub repository.
+            </p>
+
+            <form id="admin-form" class="admin-form" novalidate>
+                <div class="form-group">
+                    <label for="input-title" class="form-label">Activity Title <span class="required-mark">*</span></label>
+                    <input type="text" id="input-title" class="form-input" placeholder="e.g. The History of the Printing Press" required>
+                </div>
+
+                <div class="form-group">
+                    <div class="label-with-meta">
+                        <label for="input-text" class="form-label">Full Dictation Text <span class="required-mark">*</span></label>
+                        <span id="paragraph-count-preview" class="preview-pill" aria-live="polite">0 paragraphs detected</span>
+                    </div>
+                    <p class="field-hint">Each line break or blank line creates a separate paragraph card for students.</p>
+                    <textarea id="input-text" class="form-textarea" rows="8" placeholder="Paste or type your dictation text here..."></textarea>
+                </div>
+
+                <fieldset class="form-fieldset">
+                    <legend class="form-label">Checking Options</legend>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="opt-ignore-case" checked>
+                        <span><strong>Ignore uppercase/lowercase</strong> (e.g. "London" and "london" are both accepted)</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="opt-ignore-punctuation" checked>
+                        <span><strong>Ignore punctuation</strong> (e.g. commas, full stops, and apostrophes are ignored)</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="opt-obfuscate-base64">
+                        <span><strong>Obfuscate texts in Base64 in config.js</strong> (prevents students from easily reading the answers via Inspect / F12; full UTF-8 support)</span>
+                    </label>
+                </fieldset>
+
+                <div class="form-group">
+                    <label for="input-reward-code" class="form-label">Secret Reward Message or Code (optional)</label>
+                    <input type="text" id="input-reward-code" class="form-input" placeholder="e.g. PADLOCK-4829 or Well done, find the key under the globe!">
+                </div>
+
+                <div class="form-group">
+                    <label for="input-reward-url" class="form-label">External URL for Next Stage (optional)</label>
+                    <input type="url" id="input-reward-url" class="form-input" placeholder="https://example.com/next-escape-room-stage">
+                    <p class="field-hint">If provided, a button will appear on the final screen opening this link in a new tab.</p>
+                </div>
+
+                <div id="admin-error" class="alert-error hidden" role="alert"></div>
+
+                <div class="actions-row">
+                    <button type="submit" id="btn-generate" class="btn btn-primary btn-large">Generate config.js</button>
+                    <button type="button" id="btn-load-example" class="btn btn-outline">Load Current config.js</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Generated Output Section -->
+        <section id="output-section" class="card hidden" aria-labelledby="output-heading">
+            <div class="output-header">
+                <h2 id="output-heading" class="section-heading">Generated <code>js/config.js</code></h2>
+                <div class="output-actions">
+                    <button id="btn-copy-config" type="button" class="btn btn-secondary">Copy Code</button>
+                    <button id="btn-download-config" type="button" class="btn btn-success">Download config.js</button>
+                </div>
+            </div>
+            <span id="copy-config-feedback" class="copy-feedback" role="status" aria-live="polite"></span>
+            <pre class="code-output"><code id="generated-code"></code></pre>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>Running Dictation Static App &middot; Teacher Configuration Utility</p>
+        </div>
+    </footer>
+
+    <!-- Load existing config so the teacher can optionally inspect/edit it -->
+    <script src="js/config.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
