@@ -61,12 +61,17 @@
             <div class="progress-bar-card card">
                 <div class="progress-header">
                     <h2 id="activity-heading" class="section-heading">Dictation Paragraphs</h2>
-                    <span id="progress-counter" class="progress-badge" aria-live="polite">0/0 paragraphs completed</span>
+                    <div class="status-badges">
+                        <span id="timer-badge" class="status-badge timer-badge hidden" aria-live="polite" aria-label="Time remaining">⏱ 00:00:00</span>
+                        <span id="attempts-badge" class="status-badge attempts-badge hidden" aria-live="polite">Attempts remaining: 0/0</span>
+                        <span id="progress-counter" class="progress-badge" aria-live="polite">0/0 paragraphs completed</span>
+                    </div>
                 </div>
                 <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-track">
                     <div id="progress-fill" class="progress-fill"></div>
                 </div>
                 <p id="active-rules" class="rules-hint"></p>
+                <div id="limit-alert" class="alert-error limit-alert hidden" role="alert" aria-live="assertive"></div>
             </div>
 
             <!-- Dynamic paragraph blocks will be injected here by app.js -->

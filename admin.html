@@ -48,9 +48,38 @@
                     </label>
                     <label class="checkbox-label">
                         <input type="checkbox" id="opt-obfuscate-base64">
-                        <span><strong>Obfuscate texts in Base64 in config.js</strong> (prevents students from easily reading the answers via Inspect / F12; full UTF-8 support)</span>
+                        <span><strong>Obfuscate texts in Base64 in config.js</strong> (prevents students from easily reading the answers, timer, and attempt limits via Inspect / F12; full UTF-8 support)</span>
                     </label>
                 </fieldset>
+
+                <fieldset class="form-fieldset">
+                    <legend class="form-label">Countdown Timer (optional)</legend>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="opt-timer-enabled">
+                        <span><strong>Enable countdown timer</strong> (starts when the student clicks "Start Activity")</span>
+                    </label>
+                    <div class="timer-inputs-grid" id="timer-inputs-group">
+                        <div class="form-group">
+                            <label for="input-timer-hours" class="form-label">Hours</label>
+                            <input type="number" id="input-timer-hours" class="form-input" min="0" max="23" value="0" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="input-timer-minutes" class="form-label">Minutes</label>
+                            <input type="number" id="input-timer-minutes" class="form-input" min="0" max="59" value="10" disabled>
+                        </div>
+                        <div class="form-group">
+                            <label for="input-timer-seconds" class="form-label">Seconds</label>
+                            <input type="number" id="input-timer-seconds" class="form-input" min="0" max="59" value="0" disabled>
+                        </div>
+                    </div>
+                    <p class="field-hint">When the timer reaches 00:00:00, all paragraph textareas and "Check" buttons are disabled.</p>
+                </fieldset>
+
+                <div class="form-group">
+                    <label for="input-max-attempts" class="form-label">Maximum Total "Check" Attempts (optional)</label>
+                    <input type="number" id="input-max-attempts" class="form-input" min="0" value="0" placeholder="0 = unlimited">
+                    <p class="field-hint">Total number of times students may click any "Check" button with non-empty text across the whole activity. Set to <strong>0</strong> or leave empty for unlimited attempts.</p>
+                </div>
 
                 <div class="form-group">
                     <label for="input-reward-code" class="form-label">Secret Reward Message or Code (optional)</label>

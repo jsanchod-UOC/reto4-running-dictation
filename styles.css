@@ -361,13 +361,68 @@ body {
     margin-bottom: 0.75rem;
 }
 
-.progress-badge {
+.status-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.progress-badge,
+.status-badge {
     font-size: 0.9rem;
     font-weight: 700;
     color: var(--primary);
     background-color: var(--bg-legend);
-    padding: 0.3rem 0.75rem;
+    padding: 0.35rem 0.85rem;
     border-radius: 999px;
+}
+
+.timer-badge {
+    font-family: var(--font-mono);
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #0f172a;
+    background-color: #fef3c7;
+    border: 2px solid #f59e0b;
+    padding: 0.45rem 1rem;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.25);
+}
+
+.attempts-badge {
+    font-size: 1rem;
+    font-weight: 800;
+    color: #1e293b;
+    background-color: #e0f2fe;
+    border: 2px solid #0284c7;
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--radius-sm);
+    box-shadow: 0 2px 8px rgba(2, 132, 199, 0.18);
+}
+
+.badge-danger {
+    color: #ffffff;
+    background-color: var(--error);
+    border-color: #991b1b;
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7);
+    animation: pulse-danger 1s infinite;
+}
+
+@keyframes pulse-danger {
+    0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65);
+    }
+    50% {
+        transform: scale(1.04);
+        box-shadow: 0 0 0 8px rgba(220, 38, 38, 0);
+    }
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+    }
 }
 
 .progress-track {
@@ -390,6 +445,18 @@ body {
     margin: 0;
     font-size: 0.875rem;
     color: var(--text-muted);
+}
+
+.limit-alert {
+    margin-top: 1rem;
+    font-size: 1.05rem;
+    font-weight: 800;
+    text-align: center;
+    color: #ffffff;
+    background-color: var(--error);
+    border: 2px solid #991b1b;
+    padding: 1rem 1.25rem;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
 }
 
 /* Paragraph Cards */
@@ -641,6 +708,7 @@ body {
     box-shadow: 0 0 0 3px var(--primary-light);
 }
 
+.form-input:disabled,
 .form-textarea:disabled {
     background-color: var(--bg-subtle);
     color: var(--text-muted);
@@ -654,6 +722,12 @@ body {
     margin: 0;
     display: flex;
     flex-direction: column;
+    gap: 0.75rem;
+}
+
+.timer-inputs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.75rem;
 }
 
@@ -723,5 +797,9 @@ body {
 
     .btn-large {
         width: 100%;
+    }
+
+    .timer-inputs-grid {
+        grid-template-columns: 1fr;
     }
 }
