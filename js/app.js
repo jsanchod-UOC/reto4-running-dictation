@@ -1,7 +1,8 @@
 /**
  * Running Dictation - Student Application Controller
  * Handles SPA screen transitions, paragraph card rendering,
- * validation feedback, progress tracking, and reward actions.
+ * validation feedback, progress tracking, countdown timer,
+ * attempt limits, and reward actions.
  */
 (function () {
     "use strict";
@@ -19,6 +20,17 @@
         const options = config.options || { ignoreCase: true, ignorePunctuation: true, obfuscated: false };
         const isObfuscated = Boolean(options.obfuscated);
 
+        function decodeNumberSetting(value) {
+            if (value === undefined || value === null || value === "") {
+                return 0;
+            }
+            const raw = isObfuscated && typeof value === "string"
+                ? validator.decodeBase64Utf8(value)
+                : value;
+            const num = parseInt(raw, 10);
+            return Number.isNaN(num) || num < 0 ? 0 : num;
+        }
+
         const paragraphs = (config.paragraphs || []).map(function (p) {
             return isObfuscated ? validator.decodeBase64Utf8(p) : p;
         });
@@ -28,8 +40,23 @@
             : "";
         const rewardUrl = config.reward && config.reward.url ? config.reward.url.trim() : "";
 
-        // Track completion state for each paragraph
+        // Timer configuration
+        const timerCfg = config.timer || {};
+        const initialTimerSeconds = (decodeNumberSetting(timerCfg.hours) * 3600)
+            + (decodeNumberSetting(timerCfg.minutes) * 60)
+            + decodeNumberSetting(timerCfg.seconds);
+        const timerEnabled = Boolean(timerCfg.enabled) && initialTimerSeconds > 0;
+
+        // Attempt limit configuration
+        const maxAttempts = decodeNumberSetting(config.maxAttempts);
+        const attemptsLimited = maxAttempts > 0;
+
+        // Runtime state
         const completedState = new Array(paragraphs.length).fill(false);
+        let remainingSeconds = initialTimerSeconds;
+        let timerIntervalId = null;
+        let remainingAttempts = maxAttempts;
+        let activityLocked = false;
 
         // DOM references
         const headerTitle = document.getElementById("header-title");
@@ -43,10 +70,13 @@
         const btnRestart = document.getElementById("btn-restart");
         const btnCopyReward = document.getElementById("btn-copy-reward");
 
+        const timerBadge = document.getElementById("timer-badge");
+        const attemptsBadge = document.getElementById("attempts-badge");
         const progressCounter = document.getElementById("progress-counter");
         const progressTrack = document.getElementById("progress-track");
         const progressFill = document.getElementById("progress-fill");
         const activeRules = document.getElementById("active-rules");
+        const limitAlert = document.getElementById("limit-alert");
         const rewardHint = document.getElementById("reward-hint");
         const paragraphsContainer = document.getElementById("paragraphs-container");
 
@@ -77,6 +107,118 @@
         activeRules.textContent = "Checking rules: " + ruleNotes.join(" ");
 
         /**
+         * Formats total seconds as HH:MM:SS.
+         * @param {number} totalSeconds
+         * @returns {string}
+         */
+        function formatTime(totalSeconds) {
+            const safeSeconds = Math.max(0, totalSeconds);
+            const h = Math.floor(safeSeconds / 3600);
+            const m = Math.floor((safeSeconds % 3600) / 60);
+            const s = safeSeconds % 60;
+            return [h, m, s].map(function (unit) {
+                return String(unit).padStart(2, "0");
+            }).join(":");
+        }
+
+        /**
+         * Updates the countdown timer badge UI.
+         */
+        function updateTimerDisplay() {
+            if (!timerEnabled) {
+                timerBadge.classList.add("hidden");
+                return;
+            }
+            timerBadge.classList.remove("hidden");
+            timerBadge.textContent = "⏱ " + formatTime(remainingSeconds);
+            if (remainingSeconds <= 60) {
+                timerBadge.classList.add("badge-danger");
+            } else {
+                timerBadge.classList.remove("badge-danger");
+            }
+        }
+
+        /**
+         * Updates the remaining attempts badge UI.
+         */
+        function updateAttemptsDisplay() {
+            if (!attemptsLimited) {
+                attemptsBadge.classList.add("hidden");
+                return;
+            }
+            attemptsBadge.classList.remove("hidden");
+            attemptsBadge.textContent = "Attempts remaining: " + remainingAttempts + "/" + maxAttempts;
+            if (remainingAttempts <= 2) {
+                attemptsBadge.classList.add("badge-danger");
+            } else {
+                attemptsBadge.classList.remove("badge-danger");
+            }
+        }
+
+        /**
+         * Stops the countdown timer if running.
+         */
+        function stopTimer() {
+            if (timerIntervalId !== null) {
+                window.clearInterval(timerIntervalId);
+                timerIntervalId = null;
+            }
+        }
+
+        /**
+         * Starts the countdown timer if enabled.
+         */
+        function startTimer() {
+            stopTimer();
+            if (!timerEnabled) {
+                return;
+            }
+            updateTimerDisplay();
+            timerIntervalId = window.setInterval(function () {
+                remainingSeconds -= 1;
+                updateTimerDisplay();
+
+                if (remainingSeconds <= 0) {
+                    stopTimer();
+                    lockActivity("Time is up! Your time limit has expired, so all remaining paragraphs have been locked.");
+                }
+            }, 1000);
+        }
+
+        /**
+         * Disables all incomplete paragraph textareas and Check buttons and displays an alert.
+         * @param {string} message
+         */
+        function lockActivity(message) {
+            activityLocked = true;
+            const textareas = paragraphsContainer.querySelectorAll("textarea");
+            textareas.forEach(function (ta) {
+                ta.disabled = true;
+            });
+            const checkButtons = paragraphsContainer.querySelectorAll("button.btn-check-paragraph");
+            checkButtons.forEach(function (btn) {
+                btn.disabled = true;
+            });
+
+            limitAlert.textContent = message;
+            limitAlert.classList.remove("hidden");
+        }
+
+        /**
+         * Resets timer, attempts, and limit alert state.
+         */
+        function resetLimits() {
+            stopTimer();
+            activityLocked = false;
+            remainingSeconds = initialTimerSeconds;
+            remainingAttempts = maxAttempts;
+            limitAlert.textContent = "";
+            limitAlert.classList.add("hidden");
+            updateTimerDisplay();
+            updateAttemptsDisplay();
+        }
+
+        /**
          * Switches visible screen in the SPA.
          * @param {HTMLElement} targetScreen
          */
@@ -103,6 +245,7 @@
             const allDone = total > 0 && completed === total;
             btnRevealReward.disabled = !allDone;
             if (allDone) {
+                stopTimer();
                 btnRevealReward.textContent = "🎉 Reveal Reward";
                 rewardHint.textContent = "Amazing work! All paragraphs are complete. Click below to reveal your reward.";
             } else {
@@ -195,7 +338,7 @@
 
                 const btnCheck = document.createElement("button");
                 btnCheck.type = "button";
-                btnCheck.className = "btn btn-primary";
+                btnCheck.className = "btn btn-primary btn-check-paragraph";
                 btnCheck.textContent = "Check";
                 btnCheck.setAttribute("aria-label", "Check paragraph " + (index + 1));
 
@@ -207,12 +350,21 @@
                 feedbackArea.setAttribute("aria-live", "polite");
 
                 btnCheck.addEventListener("click", function () {
+                    if (activityLocked || completedState[index]) {
+                        return;
+                    }
+
                     const studentInput = textarea.value;
                     if (!studentInput.trim()) {
                         feedbackArea.classList.remove("hidden");
                         feedbackArea.innerHTML = "<p class=\"feedback-summary summary-error\">Please type some text before checking.</p>";
                         textarea.focus();
                         return;
+                    }
+
+                    if (attemptsLimited) {
+                        remainingAttempts = Math.max(0, remainingAttempts - 1);
+                        updateAttemptsDisplay();
                     }
 
                     const result = validator.compareParagraph(expectedText, studentInput, options);
@@ -227,6 +379,12 @@
                         statusPill.className = "status-pill status-complete";
                         statusPill.textContent = "✓ Completed";
                         updateProgress();
+                    }
+
+                    const allCompleted = paragraphs.length > 0 && completedState.every(Boolean);
+                    if (attemptsLimited && remainingAttempts === 0 && !allCompleted) {
+                        stopTimer();
+                        lockActivity("Attempt limit reached! You have no remaining attempts, so all remaining paragraphs have been locked.");
                     }
                 });
 
@@ -296,10 +454,12 @@
         // Event Listeners
         btnStart.addEventListener("click", function () {
             showScreen(screenActivity);
+            startTimer();
         });
 
         btnRevealReward.addEventListener("click", function () {
             if (completedState.every(Boolean) && paragraphs.length > 0) {
+                stopTimer();
                 populateRewardScreen();
                 showScreen(screenReward);
             }
@@ -312,11 +472,13 @@
         btnRestart.addEventListener("click", function () {
             completedState.fill(false);
             copyRewardFeedback.textContent = "";
+            resetLimits();
             buildParagraphCards();
             showScreen(screenStart);
         });
 
         // Initial render
+        resetLimits();
         buildParagraphCards();
     });
 })();

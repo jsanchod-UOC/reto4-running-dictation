@@ -13,6 +13,13 @@
         const optIgnoreCase = document.getElementById("opt-ignore-case");
         const optIgnorePunctuation = document.getElementById("opt-ignore-punctuation");
         const optObfuscateBase64 = document.getElementById("opt-obfuscate-base64");
+
+        const optTimerEnabled = document.getElementById("opt-timer-enabled");
+        const inputTimerHours = document.getElementById("input-timer-hours");
+        const inputTimerMinutes = document.getElementById("input-timer-minutes");
+        const inputTimerSeconds = document.getElementById("input-timer-seconds");
+        const inputMaxAttempts = document.getElementById("input-max-attempts");
+
         const inputRewardCode = document.getElementById("input-reward-code");
         const inputRewardUrl = document.getElementById("input-reward-url");
         const adminError = document.getElementById("admin-error");
@@ -60,6 +67,31 @@
         }
 
         /**
+         * Safely decodes a numeric setting that may be Base64-encoded.
+         * @param {number|string} value
+         * @param {boolean} isObf
+         * @returns {number}
+         */
+        function decodeNumberSetting(value, isObf) {
+            if (value === undefined || value === null || value === "") {
+                return 0;
+            }
+            const raw = isObf && typeof value === "string" ? decodeBase64Utf8(value) : value;
+            const num = parseInt(raw, 10);
+            return Number.isNaN(num) || num < 0 ? 0 : num;
+        }
+
+        /**
+         * Toggles the disabled state of the timer duration inputs.
+         */
+        function updateTimerInputsState() {
+            const enabled = optTimerEnabled.checked;
+            inputTimerHours.disabled = !enabled;
+            inputTimerMinutes.disabled = !enabled;
+            inputTimerSeconds.disabled = !enabled;
+        }
+
+        /**
          * Splits raw dictation text into paragraphs separated by line breaks.
          * @param {string} rawText
          * @returns {string[]}
@@ -90,6 +122,11 @@
          * @returns {string}
          */
         function buildConfigCode(data) {
+            const timerHours = Math.max(0, data.timerHours);
+            const timerMinutes = Math.max(0, Math.min(59, data.timerMinutes));
+            const timerSeconds = Math.max(0, Math.min(59, data.timerSeconds));
+            const maxAttempts = Math.max(0, data.maxAttempts);
+
             const configObj = {
                 title: data.title,
                 options: {
@@ -97,6 +134,13 @@
                     ignorePunctuation: data.ignorePunctuation,
                     obfuscated: data.obfuscated
                 },
+                timer: {
+                    enabled: data.timerEnabled,
+                    hours: data.obfuscated ? encodeBase64Utf8(String(timerHours)) : timerHours,
+                    minutes: data.obfuscated ? encodeBase64Utf8(String(timerMinutes)) : timerMinutes,
+                    seconds: data.obfuscated ? encodeBase64Utf8(String(timerSeconds)) : timerSeconds
+                },
+                maxAttempts: data.obfuscated ? encodeBase64Utf8(String(maxAttempts)) : maxAttempts,
                 paragraphs: data.obfuscated
                     ? data.paragraphs.map(encodeBase64Utf8)
                     : data.paragraphs,
@@ -133,6 +177,7 @@
 
         // Event Listeners
         inputText.addEventListener("input", updateParagraphPreview);
+        optTimerEnabled.addEventListener("change", updateTimerInputsState);
 
         btnLoadExample.addEventListener("click", function () {
             const cfg = window.DICTATION_CONFIG;
@@ -146,6 +191,15 @@
             optIgnoreCase.checked = cfg.options ? Boolean(cfg.options.ignoreCase) : true;
             optIgnorePunctuation.checked = cfg.options ? Boolean(cfg.options.ignorePunctuation) : true;
             optObfuscateBase64.checked = isObf;
+
+            const timerCfg = cfg.timer || {};
+            optTimerEnabled.checked = Boolean(timerCfg.enabled);
+            inputTimerHours.value = decodeNumberSetting(timerCfg.hours, isObf);
+            inputTimerMinutes.value = decodeNumberSetting(timerCfg.minutes, isObf);
+            inputTimerSeconds.value = decodeNumberSetting(timerCfg.seconds, isObf);
+            updateTimerInputsState();
+
+            inputMaxAttempts.value = decodeNumberSetting(cfg.maxAttempts, isObf);
 
             const loadedParagraphs = (cfg.paragraphs || []).map(function (p) {
                 return isObf ? decodeBase64Utf8(p) : p;
@@ -168,6 +222,15 @@
             const paragraphs = parseParagraphs(inputText.value);
             const rewardUrl = inputRewardUrl.value.trim();
 
+            const timerEnabled = optTimerEnabled.checked;
+            const timerHours = parseInt(inputTimerHours.value, 10) || 0;
+            const timerMinutes = parseInt(inputTimerMinutes.value, 10) || 0;
+            const timerSeconds = parseInt(inputTimerSeconds.value, 10) || 0;
+            const totalTimerSeconds = (timerHours * 3600) + (timerMinutes * 60) + timerSeconds;
+
+            const rawMaxAttempts = inputMaxAttempts.value.trim();
+            const maxAttempts = rawMaxAttempts === "" ? 0 : (parseInt(rawMaxAttempts, 10) || 0);
+
             if (!title) {
                 showError("Please enter an activity title.");
                 inputTitle.focus();
@@ -177,6 +240,12 @@
             if (paragraphs.length === 0) {
                 showError("Please enter at least one paragraph of dictation text.");
                 inputText.focus();
+                return;
+            }
+
+            if (timerEnabled && totalTimerSeconds <= 0) {
+                showError("Please set a countdown duration greater than 00:00:00, or disable the timer.");
+                inputTimerMinutes.focus();
                 return;
             }
 
@@ -192,6 +261,11 @@
                 ignoreCase: optIgnoreCase.checked,
                 ignorePunctuation: optIgnorePunctuation.checked,
                 obfuscated: optObfuscateBase64.checked,
+                timerEnabled: timerEnabled,
+                timerHours: timerHours,
+                timerMinutes: timerMinutes,
+                timerSeconds: timerSeconds,
+                maxAttempts: maxAttempts,
                 rewardCode: inputRewardCode.value.trim(),
                 rewardUrl: rewardUrl
             });
@@ -247,6 +321,7 @@
             URL.revokeObjectURL(url);
         });
 
+        updateTimerInputsState();
         updateParagraphPreview();
     });
 })();
